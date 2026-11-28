@@ -1,0 +1,29 @@
+---
+import { altLangPath, useTranslations, type Lang } from '@/i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const links = [
+  { href: '#profile', label: t('nav.profile') },
+  { href: '#experience', label: t('nav.experience') },
+  { href: '#skills', label: t('nav.skills') },
+  { href: '#projects', label: t('nav.projects') },
+  { href: '#contact', label: t('nav.contact') },
+];
+---
+
+<header class="fixed inset-x-0 top-0 z-50 mix-blend-difference text-white">
+  <nav class="mx-auto flex max-w-7xl items-center justify-between px-4 py-5 sm:px-8">
+    <a href="#top" class="text-sm font-semibold tracking-tight">AG</a>
+    <ul class="hidden gap-8 text-sm md:flex">
+      {links.map((l) => <li><a href={l.href} class="opacity-70 transition-opacity hover:opacity-100">{l.label}</a></li>)}
+    </ul>
+    <a href={altLangPath(lang)} hreflang={lang === 'fr' ? 'en' : 'fr'} class="text-sm opacity-70 transition-opacity hover:opacity-100">
+      {t('lang.switch')}
+    </a>
+  </nav>
+</header>

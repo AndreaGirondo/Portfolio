@@ -1,0 +1,54 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import 'lenis/dist/lenis.css';
+@import '@splidejs/splide/css/core'; /* CSS minimal : le style visuel est fait avec Tailwind */
+
+/* Design tokens : palette réduite, accent bleu repris du CV */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-bg: #f6f5f2;
+  --color-surface: #ecebe7;
+  --color-ink: #111111;
+  --color-muted: #6b6b6b;
+  --color-line: #d9d8d3;
+  --color-accent: #2457d6;
+  --color-available: #1f9d55;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply font-sans;
+    background: var(--color-bg);
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: white;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+}
+
+/* Évite le flash avant l'animation : masqué seulement si le JS d'animation tourne */
+.js-anim [data-reveal] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js-anim [data-reveal] {
+    opacity: 1;
+  }
+}

@@ -1,0 +1,152 @@
+---
+/**
+ * Page d'accueil, partagée entre /  (fr) et /en/ (en).
+ * Squelette de départ : chaque section sera retravaillée une par une.
+ */
+import Header from './Header.astro';
+import { cv } from '@/data/cv';
+import { useTranslations, type Lang } from '@/i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const data = cv[lang];
+---
+
+<Header lang={lang} />
+
+<main id="top" class="mx-auto max-w-7xl px-4 sm:px-8">
+  <!-- HERO -->
+  <section class="flex min-h-dvh flex-col justify-end pb-16 pt-32">
+    <div class="mb-8 flex flex-wrap gap-2 text-sm" data-reveal data-reveal-delay="0.6">
+      <span class="inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1">
+        <span class="relative flex size-2">
+          <span class="absolute inline-flex size-full animate-ping rounded-full bg-available opacity-60 motion-reduce:hidden"></span>
+          <span class="relative inline-flex size-2 rounded-full bg-available"></span>
+        </span>
+        {data.available}
+      </span>
+      <span class="rounded-full bg-surface px-3 py-1 text-muted">{data.mobility}</span>
+    </div>
+    <h1 class="text-[clamp(3rem,12vw,11rem)] font-semibold leading-[0.9] tracking-[-0.04em]" data-split="chars">
+      {data.name}
+    </h1>
+    <p class="mt-6 text-xl text-muted sm:text-2xl" data-reveal data-reveal-delay="0.4">{data.role}</p>
+  </section>
+
+  <!-- PROFIL -->
+  <section id="profile" class="py-32">
+    <h2 class="mb-10 text-sm font-medium uppercase tracking-widest text-accent">{t('section.profile')}</h2>
+    <p class="max-w-5xl text-3xl font-medium leading-tight tracking-tight sm:text-5xl" data-split="words-scroll">
+      {data.profile}
+    </p>
+  </section>
+
+  <!-- EXPÉRIENCE -->
+  <section id="experience" class="py-32">
+    <h2 class="mb-10 text-sm font-medium uppercase tracking-widest text-accent">{t('section.experience')}</h2>
+    <ol class="divide-y divide-line border-y border-line">
+      {
+        data.experience.map((xp) => (
+          <li class="grid gap-4 py-10 md:grid-cols-[12rem_1fr]" data-reveal>
+            <span class="text-sm text-muted">{xp.period}</span>
+            <div>
+              <h3 class="text-2xl font-semibold tracking-tight">
+                {xp.role} · <span class="text-accent">{xp.company}</span>
+              </h3>
+              <p class="mt-1 text-sm text-muted">{xp.context}</p>
+              <ul class="mt-4 space-y-2 text-muted">
+                {xp.points.map((p) => <li>{p}</li>)}
+              </ul>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <!-- COMPÉTENCES -->
+  <section id="skills" class="py-32">
+    <h2 class="mb-10 text-sm font-medium uppercase tracking-widest text-accent">{t('section.skills')}</h2>
+    <dl class="grid gap-x-12 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        data.skills.map((g) => (
+          <div data-reveal>
+            <dt class="mb-3 font-semibold">{g.label}</dt>
+            <dd class="flex flex-wrap gap-2">
+              {g.items.map((s) => <span class="rounded-full border border-line px-3 py-1 text-sm">{s}</span>)}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <!-- PROJETS (carrousel Splide) -->
+  <section id="projects" class="py-32">
+    <h2 class="mb-10 text-sm font-medium uppercase tracking-widest text-accent">{t('section.projects')}</h2>
+    <div class="splide" data-carousel aria-label={t('section.projects')} data-reveal>
+      <div class="splide__track">
+        <ul class="splide__list">
+          {
+            data.projects.map((p) => (
+              <li class="splide__slide">
+                <article class="flex h-full min-h-80 flex-col justify-between rounded-3xl bg-surface p-8">
+                  <div>
+                    <p class="text-sm text-muted">{p.period}</p>
+                    <h3 class="mt-2 text-3xl font-semibold tracking-tight">{p.title}</h3>
+                    <p class="mt-4 text-muted">{p.description}</p>
+                  </div>
+                  <ul class="mt-8 flex flex-wrap gap-2">
+                    {p.stack.map((s) => <li class="rounded-full bg-bg px-3 py-1 text-sm">{s}</li>)}
+                  </ul>
+                </article>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- FORMATION -->
+  <section class="py-32">
+    <h2 class="mb-10 text-sm font-medium uppercase tracking-widest text-accent">{t('section.education')}</h2>
+    <ul class="grid gap-8 md:grid-cols-3">
+      {
+        data.education.map((e) => (
+          <li data-reveal>
+            <h3 class="text-lg font-semibold leading-snug">{e.title}</h3>
+            <p class="mt-1 text-sm text-muted">
+              {e.school} · {e.period}
+              {e.level && ` · ${e.level}`}
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="flex min-h-[70dvh] flex-col justify-center py-32">
+    <h2 class="mb-10 text-sm font-medium uppercase tracking-widest text-accent">{t('section.contact')}</h2>
+    <p class="text-[clamp(2.5rem,8vw,7rem)] font-semibold leading-none tracking-[-0.04em]" data-reveal>
+      {t('contact.cta')}
+    </p>
+    <div class="mt-10 flex flex-wrap gap-4" data-reveal data-reveal-delay="0.15">
+      <a href={`mailto:${data.email}`} class="rounded-full bg-ink px-6 py-3 text-bg transition-colors hover:bg-accent">
+        {data.email}
+      </a>
+      <a href="/cv/CV_Andrea_Girondo.pdf" download class="rounded-full border border-line px-6 py-3 transition-colors hover:border-ink">
+        {t('contact.cv')}
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer class="mx-auto max-w-7xl px-4 py-10 text-sm text-muted sm:px-8">
+  © {new Date().getFullYear()} {data.name} · {data.location}
+</footer>
