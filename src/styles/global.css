@@ -191,6 +191,43 @@
       color 0.3s;
   }
 
+  /* Très grand numéro en contour (en-têtes de section, visuels de projets) */
+  .section-ghost {
+    color: transparent;
+    -webkit-text-stroke: 1px var(--color-edge-strong);
+  }
+
+  /* Visuel en haut des cartes de projets : lueur d'accent + logos de la stack */
+  .project-cover {
+    overflow: hidden;
+    background:
+      radial-gradient(90% 120% at 90% 110%, color-mix(in oklab, var(--color-accent) 22%, transparent), transparent 60%),
+      linear-gradient(160deg, var(--color-card-via) 0%, var(--color-card-to) 100%);
+  }
+
+  .cover-tile {
+    transition:
+      translate 0.6s var(--ease-out-expo),
+      rotate 0.6s var(--ease-out-expo);
+  }
+  .cover-tile:nth-child(1) { rotate: -7deg; }
+  .cover-tile:nth-child(2) { rotate: 6deg; translate: 0 -0.75rem; }
+  .cover-tile:nth-child(3) { rotate: -4deg; }
+
+  /* Au survol de la carte, les logos se redressent et montent légèrement */
+  .group:hover .cover-tile {
+    rotate: 0deg;
+    translate: 0 -0.4rem;
+  }
+
+  /* Panneau de la section Formation : se détache nettement du reste de la page */
+  .education-panel {
+    background:
+      radial-gradient(60% 60% at 100% 0%, color-mix(in oklab, var(--color-accent) 9%, transparent), transparent 70%),
+      color-mix(in oklab, var(--color-surface) 75%, transparent);
+    box-shadow: inset 0 1px 0 var(--color-sheen);
+  }
+
   .tile:hover svg {
     opacity: 1;
     color: var(--brand, var(--color-accent));
@@ -258,8 +295,54 @@
 .theme-switching .glow,
 .theme-switching .particle,
 .theme-switching .particle__dot,
-.theme-switching .marquee__track {
+.theme-switching .marquee__track,
+.theme-switching .card-featured::after {
   animation-play-state: paused !important;
+}
+
+/* ---------- Projet phare : fine bordure d'accent avec un reflet qui en fait le tour ---------- */
+@property --aura-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.splide__slide {
+  position: relative;
+}
+
+.card-featured {
+  border-color: color-mix(in oklab, var(--color-accent) 35%, transparent);
+}
+
+/* Bordure : un reflet d'accent fait le tour de la carte */
+.card-featured::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--aura-angle),
+    transparent 0 55%,
+    color-mix(in oklab, var(--color-accent) 60%, transparent) 75%,
+    var(--color-accent) 85%,
+    transparent 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: aura-spin 8s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes aura-spin {
+  to {
+    --aura-angle: 360deg;
+  }
 }
 
 /* Évite le flash avant l'animation : masqué seulement si le JS d'animation tourne */
@@ -275,7 +358,8 @@
   }
 
   .marquee__track,
-  .glow {
+  .glow,
+  .card-featured::after {
     animation: none !important;
   }
 }

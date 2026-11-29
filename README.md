@@ -98,6 +98,9 @@ src/
 ├── components/
 │   ├── Home.astro         → sections de la page
 │   ├── Header.astro       → navigation (pilule en verre dépoli au scroll)
+│   ├── SectionHeader.astro → grand en-tête numéroté des sections
+│   ├── SocialLinks.astro  → liens GitHub / LinkedIn
+│   ├── ProjectKindIcon.astro → icône entreprise / école / personnel
 │   ├── ThemeToggle.astro  → sélecteur jour / système / nuit
 │   ├── Background.astro   → lueurs et lucioles animées
 │   ├── TechTile.astro     → case d'icône en dégradé
@@ -116,7 +119,8 @@ src/
 │   └── copy-email.ts      → bouton « copier mon email »
 └── styles/global.css      → Tailwind et couleurs des deux thèmes
 public/
-└── cv/                    → CV au format PDF
+├── og.png                 → image d'aperçu des partages (1200×630)
+└── cv/                    → CV au format PDF (le bouton s'affiche seulement si le fichier existe)
 vercel.json                → en-têtes de sécurité
 ```
 
@@ -161,6 +165,8 @@ Chaque `git push` sur `main` le redéploie automatiquement.
 ```text
 andreagirondo@gmail.com
 ```
+
+[LinkedIn](https://www.linkedin.com/in/andrea-girondo/) · [GitHub](https://github.com/AndreaGirondo)
 
 ---
 

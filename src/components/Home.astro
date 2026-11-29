@@ -6,8 +6,11 @@ import Header from './Header.astro';
 import Background from './Background.astro';
 import TechTile from './TechTile.astro';
 import CookieBanner from './CookieBanner.astro';
+import ProjectKindIcon from './ProjectKindIcon.astro';
+import SectionHeader from './SectionHeader.astro';
+import SocialLinks from './SocialLinks.astro';
 import { cv } from '@/data/cv';
-import { tech, allTech } from '@/data/tech';
+import { tech, allTech, techIcons } from '@/data/tech';
 import { useTranslations, type Lang } from '@/i18n/ui';
 
 interface Props {
@@ -26,13 +29,17 @@ const floating = [
   { t: tech.docker, top: '46%', left: '68%', size: '4rem', depth: 0.8, rot: -4, mobile: true },
   { t: tech.php, top: '9%', left: '86%', size: '3.5rem', depth: 0.3, rot: 12, mobile: false },
   { t: tech.next, top: '50%', left: '89%', size: '3.25rem', depth: 1.2, rot: -10, mobile: false },
-  { t: tech.python, top: '40%', left: '50%', size: '3rem', depth: 0.5, rot: 4, mobile: false },
+  { t: tech.laravel, top: '40%', left: '50%', size: '3rem', depth: 0.5, rot: 4, mobile: false },
 ];
 
 const half = Math.ceil(allTech.length / 2);
 const rows = [allTech.slice(0, half), allTech.slice(half)];
 
 const label = 'mb-10 text-sm font-medium uppercase tracking-widest text-accent';
+
+/** Le bouton « Télécharger le CV » n'apparaît que si le PDF est présent dans public/cv/ */
+const cvFile = '/cv/CV_Andrea_Girondo.pdf';
+const hasCv = Object.keys(import.meta.glob('/public/cv/*.pdf')).includes(`/public${cvFile}`);
 ---
 
 <Background />
@@ -68,6 +75,7 @@ const label = 'mb-10 text-sm font-medium uppercase tracking-widest text-accent';
           {data.available}
         </span>
         <span class="rounded-full border border-edge bg-chip px-3 py-1 text-muted">{data.mobility}</span>
+        <SocialLinks github={data.github} linkedin={data.linkedin} />
       </div>
       <h1 class="text-[clamp(3.25rem,10.5vw,9.5rem)] font-semibold leading-[0.9] tracking-[-0.04em]" data-split="chars">
         {data.name}
@@ -78,27 +86,52 @@ const label = 'mb-10 text-sm font-medium uppercase tracking-widest text-accent';
 
   <!-- PROFIL -->
   <section id="profile" class="py-32">
-    <h2 class={label}>{t('section.profile')}</h2>
+    <SectionHeader index="01" label={t('section.profile')} title={t('section.profile.title')} />
     <p class="max-w-5xl text-3xl font-medium leading-tight tracking-tight sm:text-5xl" data-split="words-scroll">
       {data.profile}
     </p>
+
+    <!-- Chiffres clés -->
+    <ul class="mt-20 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {
+        [...data.highlights, { value: String(data.projects.length), label: t('section.profile.projects') }].map((h) => (
+          <li class="card p-6 sm:p-8" data-reveal data-spotlight>
+              <span class="block text-4xl font-semibold tracking-[-0.04em] sm:text-6xl">{h.value}</span>
+              <span class="mt-3 block text-sm text-muted">{h.label}</span>
+          </li>
+        ))
+      }
+    </ul>
   </section>
 
   <!-- EXPÉRIENCE -->
   <section id="experience" class="py-32">
-    <h2 class={label}>{t('section.experience')}</h2>
+    <SectionHeader index="02" label={t('section.experience')} title={t('section.experience.title')} intro={t('section.experience.intro')} />
     <ol class="grid gap-4">
       {
-        data.experience.map((xp) => (
-          <li class="card grid gap-4 p-8 md:grid-cols-[12rem_1fr] md:p-10" data-reveal data-spotlight>
-            <span class="text-sm text-muted">{xp.period}</span>
-            <div>
-              <h3 class="text-2xl font-semibold tracking-tight">
-                {xp.role} · <span class="text-accent">{xp.company}</span>
-              </h3>
-              <p class="mt-1 text-sm text-muted">{xp.context}</p>
-              <ul class="mt-4 space-y-2 text-muted">
-                {xp.points.map((p) => <li>{p}</li>)}
+        data.experience.map((xp, i) => (
+          <li class="card grid gap-6 p-8 md:grid-cols-[14rem_1fr] md:gap-10 md:p-10" data-reveal data-spotlight>
+            <span aria-hidden="true" class="section-ghost pointer-events-none absolute -right-2 -bottom-8 hidden select-none text-[10rem] font-semibold leading-none tracking-[-0.06em] md:block">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <div class="relative">
+              <p class="text-sm font-medium tabular-nums text-accent">{xp.period}</p>
+              <p class="mt-3 text-3xl font-semibold tracking-tight">{xp.company}</p>
+              <ul class="mt-4 flex flex-wrap gap-2">
+                {xp.context.split(' · ').map((c) => (
+                  <li class="rounded-full border border-edge bg-chip px-3 py-1 text-xs text-muted">{c}</li>
+                ))}
+              </ul>
+            </div>
+            <div class="relative">
+              <h3 class="text-xl font-semibold tracking-tight sm:text-2xl">{xp.role}</h3>
+              <ul class="mt-4 space-y-3 text-muted">
+                {xp.points.map((p) => (
+                  <li class="flex gap-3">
+                    <span aria-hidden="true" class="mt-2.5 h-px w-4 shrink-0 bg-accent" />
+                    <span>{p}</span>
+                  </li>
+                ))}
               </ul>
             </div>
           </li>
@@ -109,7 +142,7 @@ const label = 'mb-10 text-sm font-medium uppercase tracking-widest text-accent';
 
   <!-- COMPÉTENCES -->
   <section id="skills" class="py-32">
-    <h2 class={label}>{t('section.skills')}</h2>
+    <SectionHeader index="03" label={t('section.skills')} title={t('section.skills.title')} intro={t('section.skills.intro')} />
 
     <!-- Bandes d'icônes qui défilent en sens opposés -->
     <div class="-mx-4 mb-16 space-y-4 sm:-mx-8" data-reveal>
@@ -128,42 +161,119 @@ const label = 'mb-10 text-sm font-medium uppercase tracking-widest text-accent';
       }
     </div>
 
-    <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {
-        data.skills.map((g) => (
-          <div class="card p-6" data-reveal data-spotlight>
-            <dt class="mb-4 font-semibold">{g.label}</dt>
-            <dd class="flex flex-wrap gap-2">
-              {g.items.map((s) => (
-                <span class="rounded-full border border-edge bg-chip px-3 py-1 text-sm text-muted">{s}</span>
-              ))}
-            </dd>
-          </div>
-        ))
-      }
-    </dl>
+    <!-- Un seul panneau en tableau : 2 colonnes × 3 lignes, sans case vide -->
+    <div class="card p-2 sm:p-3" data-reveal data-spotlight>
+      <dl class="relative grid lg:grid-cols-2">
+        {
+          data.skills.map((g, i) => (
+            <div class="grid gap-4 border-edge p-5 not-first:border-t sm:grid-cols-[11rem_1fr] sm:p-7 lg:odd:border-r lg:nth-2:border-t-0">
+              <dt>
+                <span class="block text-sm tabular-nums text-accent">{String(i + 1).padStart(2, '0')}</span>
+                <span class="mt-1 block text-lg font-semibold leading-snug">{g.label}</span>
+              </dt>
+              <dd class="flex flex-wrap content-start gap-2">
+                {g.items.map((s) => (
+                  <span class="rounded-full border border-edge bg-chip px-3 py-1 text-sm text-muted">{s}</span>
+                ))}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
   </section>
 
   <!-- PROJETS (carrousel Splide) -->
   <section id="projects" class="py-32">
-    <h2 class={label}>{t('section.projects')}</h2>
+    <SectionHeader index="04" label={t('section.projects')} title={t('section.projects.title')} intro={t('section.projects.intro')} />
     <div class="splide" data-carousel aria-label={t('section.projects')} data-reveal>
+      <!-- Barre au-dessus du carrousel : nombre de projets à gauche, flèches à droite -->
+      <div class="mb-6 flex items-center justify-between gap-4">
+        <p class="text-sm text-muted">
+          <span class="text-2xl font-semibold tabular-nums text-ink">{String(data.projects.length).padStart(2, '0')}</span>
+          <span class="ml-1">{t('section.projects').toLowerCase()}</span>
+        </p>
+        <!-- Flèches personnalisées : Splide les détecte grâce aux classes splide__arrow -->
+        <div class="splide__arrows flex gap-2">
+          {
+            (['prev', 'next'] as const).map((dir) => (
+              <button
+                type="button"
+                class={`splide__arrow splide__arrow--${dir} grid size-11 place-items-center rounded-full border border-edge bg-chip text-ink transition-colors hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-30`}
+              >
+                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d={dir === 'prev' ? 'M19 12H5M12 19l-7-7 7-7' : 'M5 12h14M12 5l7 7-7 7'} />
+                </svg>
+              </button>
+            ))
+          }
+        </div>
+      </div>
       <div class="splide__track">
         <ul class="splide__list">
           {
-            data.projects.map((p) => (
+            data.projects.map((p, i) => (
               <li class="splide__slide">
-                <article class="card flex h-full min-h-80 flex-col justify-between p-8" data-spotlight>
-                  <div>
-                    <p class="text-sm text-muted">{p.period}</p>
-                    <h3 class="mt-2 text-3xl font-semibold tracking-tight">{p.title}</h3>
-                    <p class="mt-4 text-muted">{p.description}</p>
+                <article class:list={['card group flex h-full flex-col', p.featured && 'card-featured']} data-spotlight>
+                  {/* Visuel du projet : numéro, type, logos de la stack */}
+                  <div class="project-cover relative h-48 border-b border-edge">
+                    <span aria-hidden="true" class="section-ghost absolute -bottom-6 left-5 select-none text-[7rem] font-semibold leading-none tracking-[-0.06em]">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <div class="absolute top-5 left-5 flex flex-wrap items-center gap-2 pr-16">
+                      {p.kind && (
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-edge bg-bg/60 px-2.5 py-1 text-xs text-ink">
+                          <span class="text-accent">
+                            <ProjectKindIcon kind={p.kind} class="size-3.5" />
+                          </span>
+                          {t(`project.${p.kind}`)}
+                        </span>
+                      )}
+                      {p.inProgress && (
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-edge bg-bg/60 px-2.5 py-1 text-xs text-ink">
+                          <span class="relative flex size-1.5">
+                            <span class="absolute inline-flex size-full animate-ping rounded-full bg-available opacity-60 motion-reduce:hidden" />
+                            <span class="relative inline-flex size-1.5 rounded-full bg-available" />
+                          </span>
+                          {t('project.wip')}
+                        </span>
+                      )}
+                    </div>
+                    {p.github && (
+                      <a
+                        href={p.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`GitHub · ${p.title}`}
+                        title="GitHub"
+                        class="absolute top-4 right-4 z-10 grid size-10 place-items-center rounded-full border border-edge bg-bg/60 text-muted transition-colors hover:border-accent hover:text-accent"
+                      >
+                        <svg class="size-[1.125rem]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                          <path d={tech.github.path} />
+                        </svg>
+                      </a>
+                    )}
+                    <div aria-hidden="true" class="absolute right-6 bottom-5 flex items-end gap-3">
+                      {techIcons(p.stack).map((icon, j) => (
+                        <div class="cover-tile" style={`--i:${j}; width:${['4.75rem', '3.75rem', '3.25rem'][j]}`}>
+                          <TechTile tech={icon} title={false} />
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                  <ul class="mt-8 flex flex-wrap gap-2">
-                    {p.stack.map((s) => (
-                      <li class="rounded-full border border-edge bg-chip px-3 py-1 text-sm">{s}</li>
-                    ))}
-                  </ul>
+
+                  <div class="flex flex-1 flex-col justify-between p-8">
+                    <div>
+                      <p class="text-sm text-muted">{p.period}</p>
+                      <h3 class="mt-2 text-3xl font-semibold tracking-tight">{p.title}</h3>
+                      <p class="mt-4 text-muted">{p.description}</p>
+                    </div>
+                    <ul class="mt-8 flex flex-wrap gap-2">
+                      {p.stack.map((s) => (
+                        <li class="rounded-full border border-edge bg-chip px-3 py-1 text-sm">{s}</li>
+                      ))}
+                    </ul>
+                  </div>
                 </article>
               </li>
             ))
@@ -173,22 +283,62 @@ const label = 'mb-10 text-sm font-medium uppercase tracking-widest text-accent';
     </div>
   </section>
 
-  <!-- FORMATION -->
-  <section class="py-32">
-    <h2 class={label}>{t('section.education')}</h2>
-    <ul class="grid gap-4 md:grid-cols-3">
-      {
-        data.education.map((e) => (
-          <li class="card p-6" data-reveal data-spotlight>
-            <h3 class="text-lg font-semibold leading-snug">{e.title}</h3>
-            <p class="mt-2 text-sm text-muted">
-              {e.school} · {e.period}
-              {e.level && ` · ${e.level}`}
-            </p>
-          </li>
-        ))
-      }
-    </ul>
+  <!-- FORMATION : panneau distinct pour bien la séparer des projets -->
+  <section id="education" class="py-16 sm:py-32">
+    <div class="education-panel relative overflow-hidden rounded-[2rem] border border-edge px-5 py-12 sm:rounded-[2.5rem] sm:px-12 sm:py-16">
+      <SectionHeader index="05" label={t('section.education')} title={t('section.education.title')} intro={t('section.education.intro')} />
+
+      <div class="grid gap-12 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <!-- Frise chronologique des diplômes -->
+        <ol class="relative ml-1.5 border-l border-edge-strong">
+          {
+            data.education.map((e) => (
+              <li class="relative pb-12 pl-8 last:pb-0 sm:pl-10" data-reveal>
+                <span aria-hidden="true" class="absolute top-1.5 -left-[7px] size-3.5 rounded-full border-2 border-accent bg-bg" />
+                <p class="text-sm font-medium tabular-nums text-accent">{e.period}</p>
+                <h3 class="mt-2 text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{e.title}</h3>
+                <div class="mt-3 flex flex-wrap items-center gap-2 text-sm">
+                  <span class="text-muted">{e.school}</span>
+                  {e.level && <span class="rounded-full border border-edge bg-chip px-3 py-1">{e.level}</span>}
+                </div>
+                {e.detail && <p class="mt-3 max-w-xl text-muted">{e.detail}</p>}
+              </li>
+            ))
+          }
+        </ol>
+
+        <!-- Langues et centres d'intérêt -->
+        <div class="grid content-start gap-4">
+          <div class="card p-6" data-reveal data-spotlight>
+            <h3 class="mb-4 font-semibold">{t('section.languages')}</h3>
+            <ul class="space-y-3">
+              {
+                data.languages.map((l) => {
+                  const [name, ...level] = l.split(' · ');
+                  return (
+                    <li>
+                      <p class="font-medium">{name}</p>
+                      {level.length > 0 && <p class="text-sm text-muted">{level.join(' · ')}</p>}
+                    </li>
+                  );
+                })
+              }
+            </ul>
+          </div>
+          <div class="card p-6" data-reveal data-spotlight>
+            <h3 class="mb-4 font-semibold">{t('section.interests')}</h3>
+            <ul class="flex flex-wrap gap-2">
+              {
+                // Découpe sur les virgules, sauf celles entre parenthèses
+                data.interests.split(/,\s*(?![^(]*\))/).map((it) => (
+                  <li class="rounded-full border border-edge bg-chip px-3 py-1 text-sm text-muted">{it.charAt(0).toUpperCase() + it.slice(1)}</li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- CONTACT -->
@@ -212,20 +362,24 @@ const label = 'mb-10 text-sm font-medium uppercase tracking-widest text-accent';
           <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
         </svg>
       </button>
+      {
+        hasCv && (
+          <a
+            href={cvFile}
+            download
+            class="rounded-full border border-edge-strong px-6 py-3 transition-colors hover:border-accent hover:text-accent"
+          >
+            {t('contact.cv')}
+          </a>
+        )
+      }
+      <SocialLinks github={data.github} linkedin={data.linkedin} variant="icon" />
+      <!-- mailto : ouvre le logiciel de mail du visiteur, quel qu'il soit -->
       <a
-        href="/cv/CV_Andrea_Girondo.pdf"
-        download
-        class="rounded-full border border-edge-strong px-6 py-3 transition-colors hover:border-accent hover:text-accent"
-      >
-        {t('contact.cv')}
-      </a>
-      <a
-        href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(data.email)}`}
-        target="_blank"
-        rel="noopener noreferrer"
+        href={`mailto:${data.email}`}
         class="px-2 py-3 text-sm text-muted underline-offset-4 transition-colors hover:text-ink hover:underline"
       >
-        {t('contact.gmail')} ↗
+        {t('contact.mail')} →
       </a>
     </div>
   </section>

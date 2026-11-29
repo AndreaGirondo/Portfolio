@@ -8,7 +8,7 @@ export function initCarousels(): void {
     // Empêche Lenis d'intercepter le glisser horizontal du carrousel
     el.setAttribute('data-lenis-prevent-touch', '');
 
-    new Splide(el, {
+    const splide = new Splide(el, {
       type: 'slide',
       perPage: 1,
       gap: '1.5rem',
@@ -23,6 +23,13 @@ export function initCarousels(): void {
       breakpoints: {
         768: { perPage: 2 },
       },
-    }).mount();
+      // Libellés lus par les lecteurs d'écran sur les flèches
+      i18n:
+        document.documentElement.lang === 'fr'
+          ? { prev: 'Projet précédent', next: 'Projet suivant', first: 'Premier projet', last: 'Dernier projet' }
+          : { prev: 'Previous project', next: 'Next project', first: 'First project', last: 'Last project' },
+    });
+
+    splide.mount();
   });
 }
