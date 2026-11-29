@@ -50,20 +50,32 @@ export function initAnimations(): void {
   });
 
   // Apparitions simples au scroll
-  // (dans le hero, data-hero : jouées tout de suite au chargement, sans attendre le scroll)
+  // IntersectionObserver plutôt que ScrollTrigger : le navigateur détecte vraiment l'entrée à l'écran,
+  // sans positions calculées au chargement (qui deviennent fausses si la hauteur de la page change ensuite).
+  const reveal = (el: HTMLElement) =>
+    gsap.to(el, {
+      opacity: 1,
+      y: 0,
+      duration: 1,
+      ease: 'expo.out',
+      delay: Number(el.dataset.revealDelay ?? 0),
+    });
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        observer.unobserve(entry.target);
+        reveal(entry.target as HTMLElement);
+      });
+    },
+    { rootMargin: '0px 0px -10% 0px' },
+  );
+
   gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
-    const inHero = el.closest('[data-hero]') !== null;
-    gsap.fromTo(
-      el,
-      { opacity: 0, y: 32 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 1,
-        ease: 'expo.out',
-        delay: Number(el.dataset.revealDelay ?? 0),
-        scrollTrigger: inHero ? undefined : { trigger: el, start: 'top 88%', once: true },
-      },
-    );
+    gsap.set(el, { opacity: 0, y: 32 });
+    // Dans le hero (data-hero) : joué tout de suite au chargement, sans attendre le scroll
+    if (el.closest('[data-hero]')) reveal(el);
+    else observer.observe(el);
   });
 }
