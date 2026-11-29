@@ -5,6 +5,7 @@ import { initAnimations } from './animations';
 import { initCarousels } from './carousels';
 import { initInteractions } from './interactions';
 import { initAnalytics } from './analytics';
+import { initCopyEmail } from './copy-email';
 
 initTheme();
 initHeader();
@@ -13,3 +14,4 @@ initCarousels();
 initAnimations();
 initInteractions();
 initAnalytics();
+initCopyEmail();
