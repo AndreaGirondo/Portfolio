@@ -4,8 +4,9 @@
  *  - rien n'est chargé tant que le visiteur n'a pas accepté ;
  *  - « Refuser » est aussi visible que « Accepter » ;
  *  - le choix peut être modifié via le lien « Cookies » du pied de page.
- * N'est rendue que si PUBLIC_GA_ID est défini. Logique : src/scripts/analytics.ts
+ * N'est rendue que si GA_ID est défini (src/config.ts). Logique : src/scripts/analytics.ts
  */
+import { GA_ID } from '@/config';
 import { useTranslations, type Lang } from '@/i18n/ui';
 
 interface Props {
@@ -14,7 +15,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-const gaId = import.meta.env.PUBLIC_GA_ID;
+const gaId = GA_ID;
 ---
 
 {
