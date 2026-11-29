@@ -1,0 +1,18 @@
+---
+import type { Tech } from '@/data/tech';
+
+interface Props {
+  tech: Tech;
+  class?: string;
+  /** Affiche le nom sous forme d'infobulle native */
+  title?: boolean;
+}
+
+const { tech, class: className = '', title = true } = Astro.props;
+---
+
+<div class:list={['tile', className]} style={`--brand: ${tech.brand}`} title={title ? tech.name : undefined}>
+  <svg viewBox="0 0 24 24" fill="currentColor" role="img" aria-label={tech.name}>
+    <path d={tech.path}></path>
+  </svg>
+</div>

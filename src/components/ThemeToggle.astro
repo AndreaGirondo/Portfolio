@@ -1,0 +1,59 @@
+---
+import type { Lang } from '@/i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const labels = {
+  fr: { group: 'Thème', light: 'Mode jour', system: 'Thème du système', dark: 'Mode nuit' },
+  en: { group: 'Theme', light: 'Light mode', system: 'System theme', dark: 'Dark mode' },
+}[lang];
+---
+
+<!--
+  Sélecteur de thème : jour · système · nuit.
+  « Système » est actif par défaut ; le choix est mémorisé dans le navigateur.
+  Logique dans src/scripts/theme.ts
+-->
+<div role="group" aria-label={labels.group} class="theme-toggle relative flex items-center rounded-full border border-current/20 p-0.5" data-theme-toggle>
+  <span
+    aria-hidden="true"
+    class="theme-toggle__pill absolute top-0.5 left-0.5 size-7 rounded-full bg-current/15 transition-transform duration-500 ease-out-expo"
+  ></span>
+
+  <button type="button" data-theme-value="light" aria-pressed="false" aria-label={labels.light} title={labels.light} class="relative grid size-7 place-items-center rounded-full opacity-60 transition-opacity hover:opacity-100 aria-pressed:opacity-100">
+    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+    </svg>
+  </button>
+
+  <button type="button" data-theme-value="system" aria-pressed="true" aria-label={labels.system} title={labels.system} class="relative grid size-7 place-items-center rounded-full opacity-60 transition-opacity hover:opacity-100 aria-pressed:opacity-100">
+    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+      <path d="M8 21h8M12 17v4"></path>
+    </svg>
+  </button>
+
+  <button type="button" data-theme-value="dark" aria-pressed="false" aria-label={labels.dark} title={labels.dark} class="relative grid size-7 place-items-center rounded-full opacity-60 transition-opacity hover:opacity-100 aria-pressed:opacity-100">
+    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+    </svg>
+  </button>
+</div>
+
+<style>
+  /* La pastille glisse sous le bouton actif (0 = jour, 1 = système, 2 = nuit) */
+  .theme-toggle[data-active='light'] .theme-toggle__pill {
+    transform: translateX(0);
+  }
+  .theme-toggle[data-active='system'] .theme-toggle__pill,
+  .theme-toggle:not([data-active]) .theme-toggle__pill {
+    transform: translateX(100%);
+  }
+  .theme-toggle[data-active='dark'] .theme-toggle__pill {
+    transform: translateX(200%);
+  }
+</style>

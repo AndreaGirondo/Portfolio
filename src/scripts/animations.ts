@@ -16,7 +16,7 @@ export function initAnimations(): void {
   // Titres révélés lettre par lettre (hero)
   document.querySelectorAll<HTMLElement>('[data-split="chars"]').forEach((el) => {
     SplitText.create(el, {
-      type: 'chars',
+      type: 'words,chars', // les mots restent entiers : pas de retour à la ligne en plein mot
       mask: 'chars',
       autoSplit: true,
       onSplit: (self) =>
@@ -50,7 +50,9 @@ export function initAnimations(): void {
   });
 
   // Apparitions simples au scroll
+  // (dans le hero, data-hero : jouées tout de suite au chargement, sans attendre le scroll)
   gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
+    const inHero = el.closest('[data-hero]') !== null;
     gsap.fromTo(
       el,
       { opacity: 0, y: 32 },
@@ -60,7 +62,7 @@ export function initAnimations(): void {
         duration: 1,
         ease: 'expo.out',
         delay: Number(el.dataset.revealDelay ?? 0),
-        scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+        scrollTrigger: inHero ? undefined : { trigger: el, start: 'top 88%', once: true },
       },
     );
   });

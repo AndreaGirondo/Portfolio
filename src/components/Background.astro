@@ -1,0 +1,148 @@
+---
+/**
+ * Fond fixe : lueurs qui dérivent lentement + particules lumineuses qui montent (« lucioles »).
+ * Couleurs pilotées par le thème (variables --color-glow-* / --color-particle).
+ *
+ * Performance : uniquement transform + opacity (animés par le GPU, sans repaint),
+ * aucun filter: blur, aucun JS. Particules réduites sur mobile, coupées en reduced motion.
+ */
+
+// Générateur pseudo-aléatoire à graine fixe : mêmes particules à chaque build
+let seed = 7;
+const rand = () => {
+  seed = (seed * 16807) % 2147483647;
+  return (seed - 1) / 2147483646;
+};
+
+const particles = Array.from({ length: 26 }, () => ({
+  left: (rand() * 100).toFixed(2), // position horizontale (vw)
+  size: (1.5 + rand() * 3).toFixed(1), // diamètre (px)
+  duration: (18 + rand() * 22).toFixed(1), // durée d'une montée (s)
+  delay: (-rand() * 40).toFixed(1), // négatif : déjà en vol au chargement
+  sway: (10 + rand() * 30).toFixed(0), // amplitude de l'ondulation (px)
+  opacity: (0.35 + rand() * 0.65).toFixed(2),
+}));
+---
+
+<div aria-hidden="true" class="bg-layer pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+  <div class="glow glow--1"></div>
+  <div class="glow glow--2"></div>
+  <div class="glow glow--3"></div>
+
+  {
+    particles.map((p) => (
+      <span
+        class="particle"
+        style={`left:${p.left}vw; --size:${p.size}px; --dur:${p.duration}s; --delay:${p.delay}s; --sway:${p.sway}px; --o:${p.opacity}`}
+      >
+        <span class="particle__dot" />
+      </span>
+    ))
+  }
+</div>
+
+<style>
+  .bg-layer {
+    contain: strict;
+  }
+
+  .glow {
+    position: absolute;
+    border-radius: 9999px;
+    will-change: transform;
+    animation: drift var(--drift, 30s) ease-in-out infinite;
+  }
+
+  .glow--1 {
+    --drift: 28s;
+    bottom: -45vh;
+    left: -35vw;
+    width: 110vw;
+    height: 110vw;
+    background: radial-gradient(closest-side, var(--color-glow-1), transparent);
+  }
+
+  .glow--2 {
+    --drift: 34s;
+    top: -40vh;
+    right: -30vw;
+    width: 90vw;
+    height: 90vw;
+    background: radial-gradient(closest-side, var(--color-glow-2), transparent);
+    animation-direction: reverse;
+  }
+
+  .glow--3 {
+    --drift: 40s;
+    top: 25vh;
+    left: 30vw;
+    width: 60vw;
+    height: 60vw;
+    background: radial-gradient(closest-side, var(--color-glow-3), transparent);
+  }
+
+  /* Particule : le conteneur monte, le point ondule de gauche à droite */
+  .particle {
+    position: absolute;
+    top: 100%;
+    will-change: transform;
+    animation: rise var(--dur) linear var(--delay) infinite;
+  }
+
+  /* --particle-scale : 1 la nuit, plus grand le jour (défini dans global.css) */
+  .particle__dot {
+    --s: calc(var(--size) * var(--particle-scale, 1));
+    display: block;
+    width: var(--s);
+    height: var(--s);
+    border-radius: 9999px;
+    background: var(--color-particle);
+    box-shadow: 0 0 calc(var(--s) * 3) var(--color-particle);
+    will-change: transform, opacity;
+    animation:
+      sway calc(var(--dur) / 3) ease-in-out var(--delay) infinite alternate,
+      twinkle calc(var(--dur) / 2) ease-in-out var(--delay) infinite;
+  }
+
+  @keyframes rise {
+    to {
+      transform: translate3d(0, calc(-100vh - 40px), 0);
+    }
+  }
+
+  @keyframes sway {
+    from {
+      transform: translate3d(calc(var(--sway) * -1), 0, 0);
+    }
+    to {
+      transform: translate3d(var(--sway), 0, 0);
+    }
+  }
+
+  @keyframes twinkle {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    20%,
+    80% {
+      opacity: var(--o);
+    }
+    50% {
+      opacity: calc(var(--o) * 0.5);
+    }
+  }
+
+  /* Mobile : moitié moins de particules */
+  @media (max-width: 767px) {
+    .particle:nth-of-type(2n) {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .particle {
+      display: none;
+    }
+  }
+</style>

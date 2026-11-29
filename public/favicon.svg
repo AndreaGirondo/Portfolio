@@ -1,4 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#111111"/>
-  <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="28" font-weight="700" fill="#f6f5f2" letter-spacing="-1">AG</text>
+  <!--
+    Lettres dessinées en formes vectorielles (pas de <text>) :
+    centrage exact et rendu identique quelle que soit la police du système.
+    Bloc « AG » : x 6.5 → 57.5, y 18 → 46, soit centré sur (32, 32).
+  -->
+  <style>
+    .bg { fill: #111111; }
+    .fg { fill: #f6f5f2; }
+    .fg-stroke { stroke: #f6f5f2; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #f6f5f2; }
+      .fg { fill: #111111; }
+      .fg-stroke { stroke: #111111; }
+    }
+  </style>
+
+  <rect class="bg" width="64" height="64" rx="12"/>
+
+  <!-- A -->
+  <path class="fg" fill-rule="evenodd"
+        d="M6.5 46 L13.5 18 L19.5 18 L26.5 46 L20 46 L18.875 41.5 L14.125 41.5 L13 46 Z
+           M15.375 36.5 L17.625 36.5 L16.5 32 Z"/>
+
+  <!-- G : arc + barre horizontale -->
+  <path class="fg-stroke" fill="none" stroke-width="6.5"
+        d="M51.1 24.4 A10.75 10.75 0 1 0 54.25 32"/>
+  <rect class="fg" x="44" y="30.5" width="13.5" height="6.5"/>
 </svg>

@@ -3,37 +3,126 @@
 @import 'lenis/dist/lenis.css';
 @import '@splidejs/splide/css/core'; /* CSS minimal : le style visuel est fait avec Tailwind */
 
-/* Design tokens : palette réduite, accent bleu repris du CV */
+/*
+ * Thèmes
+ * ──────
+ * Nuit (par défaut) : noir profond, lueur vert-bleuté, accent vert citron.
+ * Jour              : crème chaud, lueurs pêche / abricot, accent orange brûlé.
+ *
+ * Choix : <html data-theme="light|dark">. Sans attribut → on suit le système.
+ * Les utilitaires Tailwind (bg-bg, text-ink, border-edge…) lisent ces variables,
+ * donc tout le site change de thème sans toucher aux composants.
+ */
 @theme {
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
-  --color-bg: #f6f5f2;
-  --color-surface: #ecebe7;
-  --color-ink: #111111;
-  --color-muted: #6b6b6b;
-  --color-line: #d9d8d3;
-  --color-accent: #2457d6;
-  --color-available: #1f9d55;
+  --color-bg: #070b0c;
+  --color-surface: #0d1416;
+  --color-ink: #e9eeec;
+  --color-muted: #8b9794;
+  --color-line: #1b2527;
+  --color-accent: #a8dc3c;
+  --color-available: #3ddc84;
+
+  /* bordures et pastilles translucides */
+  --color-edge: rgb(255 255 255 / 0.08);
+  --color-edge-strong: rgb(255 255 255 / 0.15);
+  --color-chip: rgb(255 255 255 / 0.04);
+
+  /* cases en dégradé */
+  --color-card-from: #0b1113;
+  --color-card-via: #0c1718;
+  --color-card-to: #0f201d;
+  --color-sheen: rgb(255 255 255 / 0.04);
+  --color-spot: rgb(168 220 60 / 0.08);
+  --color-spot-edge: rgb(168 220 60 / 0.18);
+  --color-tile-shadow: rgb(0 0 0 / 0.8);
+
+  /* fond */
+  --color-glow-1: rgb(15 58 58 / 0.7);
+  --color-glow-2: rgb(12 42 36 / 0.6);
+  --color-glow-3: rgb(168 220 60 / 0.025);
+  --color-particle: rgb(168 220 60 / 0.55);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/*
+ * Palette chaude du mode jour, appliquée soit par le choix explicite,
+ * soit par le système (bloc @media identique juste en dessous).
+ */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-bg: #f8f1e7;
+  --color-surface: #f1e6d6;
+  --color-ink: #231a13;
+  --color-muted: #7d6b5b;
+  --color-line: #e6d8c5;
+  --color-accent: #d4612a;
+  --color-available: #1f9d55;
+  --color-edge: rgb(120 72 30 / 0.12);
+  --color-edge-strong: rgb(120 72 30 / 0.22);
+  --color-chip: rgb(255 255 255 / 0.5);
+  --color-card-from: #fffaf3;
+  --color-card-via: #fbefe1;
+  --color-card-to: #f8e2cc;
+  --color-sheen: rgb(255 255 255 / 0.7);
+  --color-spot: rgb(244 140 70 / 0.16);
+  --color-spot-edge: rgb(212 97 42 / 0.35);
+  --color-tile-shadow: rgb(150 90 40 / 0.25);
+  --color-glow-1: rgb(255 180 115 / 0.7);
+  --color-glow-2: rgb(250 150 125 / 0.55);
+  --color-glow-3: rgb(212 97 42 / 0.14);
+  --color-particle: rgb(214 100 35 / 0.85);
+  --particle-scale: 1.5;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    color-scheme: light;
+    --color-bg: #f8f1e7;
+    --color-surface: #f1e6d6;
+    --color-ink: #231a13;
+    --color-muted: #7d6b5b;
+    --color-line: #e6d8c5;
+    --color-accent: #d4612a;
+    --color-available: #1f9d55;
+    --color-edge: rgb(120 72 30 / 0.12);
+    --color-edge-strong: rgb(120 72 30 / 0.22);
+    --color-chip: rgb(255 255 255 / 0.5);
+    --color-card-from: #fffaf3;
+    --color-card-via: #fbefe1;
+    --color-card-to: #f8e2cc;
+    --color-sheen: rgb(255 255 255 / 0.7);
+    --color-spot: rgb(244 140 70 / 0.16);
+    --color-spot-edge: rgb(212 97 42 / 0.35);
+    --color-tile-shadow: rgb(150 90 40 / 0.25);
+    --color-glow-1: rgb(255 180 115 / 0.7);
+    --color-glow-2: rgb(250 150 125 / 0.55);
+    --color-glow-3: rgb(212 97 42 / 0.14);
+    --color-particle: rgb(214 100 35 / 0.85);
+    --particle-scale: 1.5;
+  }
 }
 
 @layer base {
   html {
     background: var(--color-bg);
     color: var(--color-ink);
+    color-scheme: dark;
+    overflow-x: clip; /* aucun élément décoratif ne doit créer de scroll horizontal */
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
+  /* Pas de background ici : il recouvrirait les lueurs fixes (z-index négatif) du fond */
   body {
     @apply font-sans;
-    background: var(--color-bg);
   }
 
   ::selection {
     background: var(--color-accent);
-    color: white;
+    color: var(--color-bg);
   }
 
   :focus-visible {
@@ -42,13 +131,151 @@
   }
 }
 
+@layer components {
+  /*
+   * Case en dégradé + halo qui suit la souris (variables --mx / --my posées en JS).
+   */
+  .card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    border: 1px solid var(--color-edge);
+    background:
+      linear-gradient(150deg, var(--color-sheen) 0%, transparent 40%),
+      linear-gradient(160deg, var(--color-card-from) 0%, var(--color-card-via) 55%, var(--color-card-to) 100%);
+    box-shadow: inset 0 1px 0 var(--color-sheen);
+    transition: border-color 0.4s var(--ease-out-expo);
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), var(--color-spot), transparent 60%);
+    transition: opacity 0.4s var(--ease-out-expo);
+  }
+
+  .card:hover {
+    border-color: var(--color-spot-edge);
+  }
+
+  .card:hover::before {
+    opacity: 1;
+  }
+
+  /* Petite case carrée pour une icône */
+  .tile {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 1.1rem;
+    border: 1px solid var(--color-edge);
+    background:
+      linear-gradient(145deg, var(--color-sheen) 0%, transparent 45%),
+      linear-gradient(160deg, var(--color-card-from) 0%, var(--color-card-to) 100%);
+    box-shadow:
+      inset 0 1px 0 var(--color-sheen),
+      0 20px 40px -20px var(--color-tile-shadow);
+    color: var(--color-ink);
+  }
+
+  .tile svg {
+    width: 44%;
+    height: 44%;
+    opacity: 0.75;
+    transition:
+      opacity 0.3s,
+      color 0.3s;
+  }
+
+  .tile:hover svg {
+    opacity: 1;
+    color: var(--brand, var(--color-accent));
+  }
+
+  /* Bande d'icônes qui défile en continu */
+  .marquee {
+    mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
+  }
+
+  .marquee__track {
+    display: flex;
+    width: max-content;
+    gap: 1rem;
+    animation: marquee var(--marquee-duration, 40s) linear infinite;
+  }
+
+  .marquee[data-reverse] .marquee__track {
+    animation-direction: reverse;
+  }
+
+  .marquee:hover .marquee__track {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(calc(-50% - 0.5rem));
+  }
+}
+
+/* Lueurs du fond qui dérivent lentement */
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(6vw, -4vh) scale(1.08);
+  }
+  66% {
+    transform: translate(-4vw, 5vh) scale(0.95);
+  }
+}
+
+/* Changement de thème : cercle qui s'ouvre depuis le bouton (View Transitions API) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/*
+ * Pendant la bascule : aucune transition CSS ni animation de fond.
+ * Sinon les couleurs se ré-animent sous le cercle et le navigateur
+ * redessine toute la page à chaque image (→ saccades).
+ */
+.theme-switching *:not(.theme-toggle__pill),
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}
+
+.theme-switching .glow,
+.theme-switching .particle,
+.theme-switching .particle__dot,
+.theme-switching .marquee__track {
+  animation-play-state: paused !important;
+}
+
 /* Évite le flash avant l'animation : masqué seulement si le JS d'animation tourne */
-.js-anim [data-reveal] {
+.js-anim [data-reveal],
+.js-anim [data-float-in] {
   opacity: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .js-anim [data-reveal] {
+  .js-anim [data-reveal],
+  .js-anim [data-float-in] {
     opacity: 1;
+  }
+
+  .marquee__track,
+  .glow {
+    animation: none !important;
   }
 }

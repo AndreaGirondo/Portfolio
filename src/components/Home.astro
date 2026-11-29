@@ -1,10 +1,12 @@
 ---
 /**
  * Page d'accueil, partagée entre /  (fr) et /en/ (en).
- * Squelette de départ : chaque section sera retravaillée une par une.
  */
 import Header from './Header.astro';
+import Background from './Background.astro';
+import TechTile from './TechTile.astro';
 import { cv } from '@/data/cv';
+import { tech, allTech } from '@/data/tech';
 import { useTranslations, type Lang } from '@/i18n/ui';
 
 interface Props {
@@ -14,32 +16,68 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const data = cv[lang];
+
+/** Icônes flottantes du hero : position, taille, profondeur de parallaxe */
+const floating = [
+  { t: tech.react, top: '14%', left: '60%', size: '5.5rem', depth: 0.6, rot: -8, mobile: true },
+  { t: tech.typescript, top: '28%', left: '80%', size: '4.5rem', depth: 1, rot: 6, mobile: true },
+  { t: tech.dotnet, top: '24%', left: '40%', size: '3.75rem', depth: 0.4, rot: 10, mobile: false },
+  { t: tech.docker, top: '46%', left: '68%', size: '4rem', depth: 0.8, rot: -4, mobile: true },
+  { t: tech.php, top: '9%', left: '86%', size: '3.5rem', depth: 0.3, rot: 12, mobile: false },
+  { t: tech.next, top: '50%', left: '89%', size: '3.25rem', depth: 1.2, rot: -10, mobile: false },
+  { t: tech.python, top: '40%', left: '50%', size: '3rem', depth: 0.5, rot: 4, mobile: false },
+];
+
+const half = Math.ceil(allTech.length / 2);
+const rows = [allTech.slice(0, half), allTech.slice(half)];
+
+const label = 'mb-10 text-sm font-medium uppercase tracking-widest text-accent';
 ---
 
+<Background />
 <Header lang={lang} />
 
 <main id="top" class="mx-auto max-w-7xl px-4 sm:px-8">
   <!-- HERO -->
-  <section class="flex min-h-dvh flex-col justify-end pb-16 pt-32">
-    <div class="mb-8 flex flex-wrap gap-2 text-sm" data-reveal data-reveal-delay="0.6">
-      <span class="inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1">
-        <span class="relative flex size-2">
-          <span class="absolute inline-flex size-full animate-ping rounded-full bg-available opacity-60 motion-reduce:hidden"></span>
-          <span class="relative inline-flex size-2 rounded-full bg-available"></span>
-        </span>
-        {data.available}
-      </span>
-      <span class="rounded-full bg-surface px-3 py-1 text-muted">{data.mobility}</span>
+  <section class="relative flex min-h-dvh flex-col justify-end pb-16 pt-32" data-hero>
+    <!-- Icônes flottantes (décoratives) -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+      {
+        floating.map((f) => (
+          <div
+            class:list={['absolute', !f.mobile && 'hidden md:block']}
+            style={`top:${f.top}; left:${f.left}; width:${f.size}`}
+            data-depth={f.depth}
+          >
+            <div data-float data-float-in style={`rotate:${f.rot}deg`}>
+              <TechTile tech={f.t} title={false} />
+            </div>
+          </div>
+        ))
+      }
     </div>
-    <h1 class="text-[clamp(3rem,12vw,11rem)] font-semibold leading-[0.9] tracking-[-0.04em]" data-split="chars">
-      {data.name}
-    </h1>
-    <p class="mt-6 text-xl text-muted sm:text-2xl" data-reveal data-reveal-delay="0.4">{data.role}</p>
+
+    <div class="relative">
+      <div class="mb-8 flex flex-wrap gap-2 text-sm" data-reveal data-reveal-delay="0.6">
+        <span class="inline-flex items-center gap-2 rounded-full border border-edge bg-chip px-3 py-1">
+          <span class="relative flex size-2">
+            <span class="absolute inline-flex size-full animate-ping rounded-full bg-available opacity-60 motion-reduce:hidden"></span>
+            <span class="relative inline-flex size-2 rounded-full bg-available"></span>
+          </span>
+          {data.available}
+        </span>
+        <span class="rounded-full border border-edge bg-chip px-3 py-1 text-muted">{data.mobility}</span>
+      </div>
+      <h1 class="text-[clamp(3.25rem,10.5vw,9.5rem)] font-semibold leading-[0.9] tracking-[-0.04em]" data-split="chars">
+        {data.name}
+      </h1>
+      <p class="mt-6 text-xl text-muted sm:text-2xl" data-reveal data-reveal-delay="0.4">{data.role}</p>
+    </div>
   </section>
 
   <!-- PROFIL -->
   <section id="profile" class="py-32">
-    <h2 class="mb-10 text-sm font-medium uppercase tracking-widest text-accent">{t('section.profile')}</h2>
+    <h2 class={label}>{t('section.profile')}</h2>
     <p class="max-w-5xl text-3xl font-medium leading-tight tracking-tight sm:text-5xl" data-split="words-scroll">
       {data.profile}
     </p>
@@ -47,11 +85,11 @@ const data = cv[lang];
 
   <!-- EXPÉRIENCE -->
   <section id="experience" class="py-32">
-    <h2 class="mb-10 text-sm font-medium uppercase tracking-widest text-accent">{t('section.experience')}</h2>
-    <ol class="divide-y divide-line border-y border-line">
+    <h2 class={label}>{t('section.experience')}</h2>
+    <ol class="grid gap-4">
       {
         data.experience.map((xp) => (
-          <li class="grid gap-4 py-10 md:grid-cols-[12rem_1fr]" data-reveal>
+          <li class="card grid gap-4 p-8 md:grid-cols-[12rem_1fr] md:p-10" data-reveal data-spotlight>
             <span class="text-sm text-muted">{xp.period}</span>
             <div>
               <h3 class="text-2xl font-semibold tracking-tight">
@@ -70,14 +108,34 @@ const data = cv[lang];
 
   <!-- COMPÉTENCES -->
   <section id="skills" class="py-32">
-    <h2 class="mb-10 text-sm font-medium uppercase tracking-widest text-accent">{t('section.skills')}</h2>
-    <dl class="grid gap-x-12 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+    <h2 class={label}>{t('section.skills')}</h2>
+
+    <!-- Bandes d'icônes qui défilent en sens opposés -->
+    <div class="-mx-4 mb-16 space-y-4 sm:-mx-8" data-reveal>
+      {
+        rows.map((row, i) => (
+          <div class="marquee overflow-hidden py-2" data-reverse={i % 2 === 1 ? '' : undefined} style={`--marquee-duration:${36 + i * 8}s`}>
+            <div class="marquee__track">
+              {[...row, ...row].map((item, j) => (
+                <div class="w-20 shrink-0 sm:w-24" aria-hidden={j >= row.length ? 'true' : undefined}>
+                  <TechTile tech={item} />
+                </div>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+
+    <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {
         data.skills.map((g) => (
-          <div data-reveal>
-            <dt class="mb-3 font-semibold">{g.label}</dt>
+          <div class="card p-6" data-reveal data-spotlight>
+            <dt class="mb-4 font-semibold">{g.label}</dt>
             <dd class="flex flex-wrap gap-2">
-              {g.items.map((s) => <span class="rounded-full border border-line px-3 py-1 text-sm">{s}</span>)}
+              {g.items.map((s) => (
+                <span class="rounded-full border border-edge bg-chip px-3 py-1 text-sm text-muted">{s}</span>
+              ))}
             </dd>
           </div>
         ))
@@ -87,21 +145,23 @@ const data = cv[lang];
 
   <!-- PROJETS (carrousel Splide) -->
   <section id="projects" class="py-32">
-    <h2 class="mb-10 text-sm font-medium uppercase tracking-widest text-accent">{t('section.projects')}</h2>
+    <h2 class={label}>{t('section.projects')}</h2>
     <div class="splide" data-carousel aria-label={t('section.projects')} data-reveal>
       <div class="splide__track">
         <ul class="splide__list">
           {
             data.projects.map((p) => (
               <li class="splide__slide">
-                <article class="flex h-full min-h-80 flex-col justify-between rounded-3xl bg-surface p-8">
+                <article class="card flex h-full min-h-80 flex-col justify-between p-8" data-spotlight>
                   <div>
                     <p class="text-sm text-muted">{p.period}</p>
                     <h3 class="mt-2 text-3xl font-semibold tracking-tight">{p.title}</h3>
                     <p class="mt-4 text-muted">{p.description}</p>
                   </div>
                   <ul class="mt-8 flex flex-wrap gap-2">
-                    {p.stack.map((s) => <li class="rounded-full bg-bg px-3 py-1 text-sm">{s}</li>)}
+                    {p.stack.map((s) => (
+                      <li class="rounded-full border border-edge bg-chip px-3 py-1 text-sm">{s}</li>
+                    ))}
                   </ul>
                 </article>
               </li>
@@ -114,13 +174,13 @@ const data = cv[lang];
 
   <!-- FORMATION -->
   <section class="py-32">
-    <h2 class="mb-10 text-sm font-medium uppercase tracking-widest text-accent">{t('section.education')}</h2>
-    <ul class="grid gap-8 md:grid-cols-3">
+    <h2 class={label}>{t('section.education')}</h2>
+    <ul class="grid gap-4 md:grid-cols-3">
       {
         data.education.map((e) => (
-          <li data-reveal>
+          <li class="card p-6" data-reveal data-spotlight>
             <h3 class="text-lg font-semibold leading-snug">{e.title}</h3>
-            <p class="mt-1 text-sm text-muted">
+            <p class="mt-2 text-sm text-muted">
               {e.school} · {e.period}
               {e.level && ` · ${e.level}`}
             </p>
@@ -132,7 +192,7 @@ const data = cv[lang];
 
   <!-- CONTACT -->
   <section id="contact" class="flex min-h-[70dvh] flex-col justify-center py-32">
-    <h2 class="mb-10 text-sm font-medium uppercase tracking-widest text-accent">{t('section.contact')}</h2>
+    <h2 class={label}>{t('section.contact')}</h2>
     <p class="text-[clamp(2.5rem,8vw,7rem)] font-semibold leading-none tracking-[-0.04em]" data-reveal>
       {t('contact.cta')}
     </p>
@@ -140,7 +200,11 @@ const data = cv[lang];
       <a href={`mailto:${data.email}`} class="rounded-full bg-ink px-6 py-3 text-bg transition-colors hover:bg-accent">
         {data.email}
       </a>
-      <a href="/cv/CV_Andrea_Girondo.pdf" download class="rounded-full border border-line px-6 py-3 transition-colors hover:border-ink">
+      <a
+        href="/cv/CV_Andrea_Girondo.pdf"
+        download
+        class="rounded-full border border-edge-strong px-6 py-3 transition-colors hover:border-accent hover:text-accent"
+      >
         {t('contact.cv')}
       </a>
     </div>

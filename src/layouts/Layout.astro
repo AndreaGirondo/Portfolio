@@ -22,7 +22,16 @@ const enUrl = new URL('/en/', Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
-    <meta name="theme-color" content="#f6f5f2" />
+    <meta name="theme-color" content="#f8f1e7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#070b0c" media="(prefers-color-scheme: dark)" />
+
+    <!-- Applique le thème choisi avant l'affichage : pas de flash clair/sombre au chargement -->
+    <script is:inline>
+      try {
+        const t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch {}
+    </script>
 
     <title>{title}</title>
     <meta name="description" content={description} />
