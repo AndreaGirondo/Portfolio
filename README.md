@@ -165,5 +165,5 @@ andreagirondo@gmail.com
 ---
 
 <div align="center">
-<sub>Conçu et développé par <b>Andréa Girondo</b> · Nice, France</sub>
+<sub>Portfolio · <b>2026</b></sub>
 </div>
