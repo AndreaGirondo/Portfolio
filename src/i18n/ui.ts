@@ -26,6 +26,12 @@ export const ui = {
     'contact.cta': 'Travaillons ensemble',
     'contact.cv': 'Télécharger le CV',
     'lang.switch': 'English',
+    'consent.title': 'Statistiques de visite',
+    'consent.text':
+      "J'utilise Google Analytics pour savoir combien de personnes visitent ce site. Rien n'est chargé sans ton accord.",
+    'consent.accept': 'Accepter',
+    'consent.refuse': 'Refuser',
+    'consent.manage': 'Cookies',
   },
   en: {
     'meta.title': 'Andréa Girondo · Full Stack Software Engineer',
@@ -45,6 +51,11 @@ export const ui = {
     'contact.cta': "Let's work together",
     'contact.cv': 'Download résumé',
     'lang.switch': 'Français',
+    'consent.title': 'Visitor statistics',
+    'consent.text': 'I use Google Analytics to see how many people visit this site. Nothing is loaded without your consent.',
+    'consent.accept': 'Accept',
+    'consent.refuse': 'Decline',
+    'consent.manage': 'Cookies',
   },
 } as const;
 

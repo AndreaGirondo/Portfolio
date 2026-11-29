@@ -5,6 +5,7 @@
 import Header from './Header.astro';
 import Background from './Background.astro';
 import TechTile from './TechTile.astro';
+import CookieBanner from './CookieBanner.astro';
 import { cv } from '@/data/cv';
 import { tech, allTech } from '@/data/tech';
 import { useTranslations, type Lang } from '@/i18n/ui';
@@ -211,6 +212,12 @@ const label = 'mb-10 text-sm font-medium uppercase tracking-widest text-accent';
   </section>
 </main>
 
-<footer class="mx-auto max-w-7xl px-4 py-10 text-sm text-muted sm:px-8">
-  © {new Date().getFullYear()} {data.name} · {data.location}
+<footer class="mx-auto flex max-w-7xl flex-wrap justify-between gap-4 px-4 py-10 text-sm text-muted sm:px-8">
+  <span>© {new Date().getFullYear()} {data.name} · {data.location}</span>
+  <!-- Affiché par src/scripts/analytics.ts seulement si Google Analytics est configuré -->
+  <button type="button" data-consent-open hidden class="underline-offset-4 transition-colors hover:text-ink hover:underline">
+    {t('consent.manage')}
+  </button>
 </footer>
+
+<CookieBanner lang={lang} />

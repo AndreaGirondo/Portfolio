@@ -3,8 +3,8 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  // TODO: remplacer par l'URL Vercel (ou le nom de domaine) une fois déployé
-  site: 'https://example.vercel.app',
+  // Adresse principale du site (andreagirondo.com redirige ici) : utilisée pour canonical, og:url, hreflang
+  site: 'https://www.andreagirondo.com',
   i18n: {
     locales: ['fr', 'en'],
     defaultLocale: 'fr',

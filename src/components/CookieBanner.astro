@@ -1,0 +1,61 @@
+---
+/**
+ * Bannière de consentement pour Google Analytics (règles CNIL) :
+ *  - rien n'est chargé tant que le visiteur n'a pas accepté ;
+ *  - « Refuser » est aussi visible que « Accepter » ;
+ *  - le choix peut être modifié via le lien « Cookies » du pied de page.
+ * N'est rendue que si PUBLIC_GA_ID est défini. Logique : src/scripts/analytics.ts
+ */
+import { useTranslations, type Lang } from '@/i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const gaId = import.meta.env.PUBLIC_GA_ID;
+---
+
+{
+  gaId && (
+    <div
+      class="consent card fixed inset-x-3 bottom-3 z-60 p-5 sm:right-5 sm:left-auto sm:bottom-5 sm:max-w-sm"
+      role="dialog"
+      aria-labelledby="consent-title"
+      aria-describedby="consent-text"
+      data-consent
+      data-ga-id={gaId}
+      hidden
+    >
+      <p id="consent-title" class="font-semibold">
+        {t('consent.title')}
+      </p>
+      <p id="consent-text" class="mt-2 text-sm text-muted">
+        {t('consent.text')}
+      </p>
+      <div class="mt-4 grid grid-cols-2 gap-2 text-sm">
+        <button type="button" data-consent-choice="denied" class="rounded-full border border-edge-strong px-4 py-2 transition-colors hover:border-ink">
+          {t('consent.refuse')}
+        </button>
+        <button type="button" data-consent-choice="granted" class="rounded-full border border-edge-strong px-4 py-2 transition-colors hover:border-ink">
+          {t('consent.accept')}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+<style>
+  .consent {
+    transition:
+      opacity 0.5s var(--ease-out-expo),
+      transform 0.5s var(--ease-out-expo);
+  }
+
+  .consent:not([data-open]) {
+    opacity: 0;
+    transform: translateY(1rem);
+    pointer-events: none;
+  }
+</style>
