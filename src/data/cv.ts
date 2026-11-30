@@ -6,6 +6,8 @@ export interface Experience {
   company: string;
   context: string;
   points: string[];
+  /** Expérience hors développement : affichée en version compacte */
+  minor?: boolean;
 }
 
 export interface SkillGroup {
@@ -80,9 +82,9 @@ const fr: CV = {
   mobility: 'Mobile · Paris / Île-de-France',
   available: 'Disponible immédiatement',
   profile:
-    "Ingénieur logiciel full stack : 5 ans de développement, dont plus de 3 ans en entreprise, sur des applications web de bout en bout (React / TypeScript, .NET et PHP, API REST, micro-services, temps réel). Banque privée et start-up, au plus près des utilisateurs : recueil des besoins, sprints Agile, résolution rapide des incidents.",
+    "Ingénieur logiciel full stack : 6 ans de développement, dont plus de 3 ans en entreprise, sur des applications web de bout en bout (React / TypeScript, .NET et PHP, API REST, micro-services, temps réel). Banque privée et start-up, au plus près des utilisateurs : recueil des besoins, sprints Agile, résolution rapide des incidents.",
   highlights: [
-    { value: '5 ans', label: 'de développement' },
+    { value: '6 ans', label: 'de développement' },
     { value: '3+ ans', label: 'en entreprise' },
     { value: 'Bac+5', label: 'MSc Epitech' },
   ],
@@ -130,6 +132,7 @@ const fr: CV = {
       role: 'Conseiller de vente & technicien',
       company: 'LDLC',
       context: 'Stage, 3 mois · ETI · Grasse',
+      minor: true,
       points: ['Conseil et vente en magasin, montage et réparation de PC pour les clients.'],
     },
   ],
@@ -255,7 +258,7 @@ const en: CV = {
   ],
   experience: [
     {
-      period: '2025 – 2026',
+      period: '2024 – 2026',
       role: 'Full Stack Developer',
       company: 'Stromfy',
       context: 'Work-study, 18 months · IT services start-up · Nice',
@@ -278,17 +281,18 @@ const en: CV = {
       ],
     },
     {
-      period: '2022 – 2023',
+      period: '2023',
       role: 'Application Developer',
       company: 'Shenron',
-      context: 'Nice',
+      context: 'Internship, 3 months · SME · Nice',
       points: ['React / Laravel web projects using Agile methods, REST API design.'],
     },
     {
-      period: '2022 – 2023',
+      period: '2022',
       role: 'Sales Advisor & Technician',
       company: 'LDLC',
-      context: 'Grasse',
+      context: 'Internship, 3 months · Mid-sized company · Grasse',
+      minor: true,
       points: ['In-store advice and sales, PC assembly and repair for customers.'],
     },
   ],
