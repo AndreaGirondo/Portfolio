@@ -10,19 +10,17 @@ export function initCarousels(): void {
 
     const splide = new Splide(el, {
       type: 'slide',
-      perPage: 1,
+      perPage: 1, // une diapositive = deux projets empilés (voir Home.astro)
       gap: '1.5rem',
-      padding: { right: '12%' },
+      // La paire suivante dépasse à droite : on voit plus de 2 projets, l'envie de faire défiler est naturelle
+      padding: { right: '22%' },
+      breakpoints: { 1023: { padding: { right: '12%' } } },
       arrows: true,
       pagination: false,
       drag: 'free',
       snap: true,
       speed: prefersReducedMotion() ? 0 : 700,
       easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
-      mediaQuery: 'min',
-      breakpoints: {
-        768: { perPage: 2 },
-      },
       // Libellés lus par les lecteurs d'écran sur les flèches
       i18n:
         document.documentElement.lang === 'fr'

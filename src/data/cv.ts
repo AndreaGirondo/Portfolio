@@ -27,6 +27,12 @@ export interface Project {
   inProgress?: boolean;
   /** Projet phare : carte entourée d'une aura animée */
   featured?: boolean;
+  /** Schéma affiché à la place des logos dans le visuel de la carte (optionnel) */
+  diagram?: 'privacy';
+  /** Workflow GitHub Actions (optionnel) : affiche le badge CI en direct sur la carte */
+  ciWorkflow?: string;
+  /** Nombre de tests automatisés à mettre en avant (optionnel), ex. '180+' */
+  tests?: string;
   /** Lien du dépôt GitHub (optionnel) : affiche une icône GitHub sur la carte */
   github?: string;
 }
@@ -138,6 +144,9 @@ const fr: CV = {
         "Application de budget avec IA, pensée pour la vie privée : on pose ses questions en langage naturel (« Combien j'ai dépensé en restaurants ce mois-ci ? ») et l'IA répond à partir des vraies données bancaires, sans jamais les voir. Elle ne peut appeler que des fonctions C# typées et ne reçoit que des totaux arrondis, tous tracés dans un journal de transparence.",
       stack: ['C#', '.NET 10', 'ASP.NET Core', 'EF Core', 'PostgreSQL', 'Docker', 'Microsoft.Extensions.AI', 'Ollama', 'ML.NET', 'React', 'TypeScript', 'xUnit', 'Azure'],
       github: 'https://github.com/AndreaGirondo/BrindSpend',
+      ciWorkflow: 'https://github.com/AndreaGirondo/BrindSpend/actions/workflows/ci.yml',
+      tests: '180+',
+      diagram: 'privacy',
     },
     {
       title: 'Stromfy',
@@ -294,6 +303,9 @@ const en: CV = {
         'Privacy-first AI budgeting app: ask questions in plain language ("How much did I spend on restaurants this month?") and the AI answers from real bank data without ever seeing it. It can only call typed C# functions and only receives rounded totals, all recorded in a transparency log.',
       stack: ['C#', '.NET 10', 'ASP.NET Core', 'EF Core', 'PostgreSQL', 'Docker', 'Microsoft.Extensions.AI', 'Ollama', 'ML.NET', 'React', 'TypeScript', 'xUnit', 'Azure'],
       github: 'https://github.com/AndreaGirondo/BrindSpend',
+      ciWorkflow: 'https://github.com/AndreaGirondo/BrindSpend/actions/workflows/ci.yml',
+      tests: '180+',
+      diagram: 'privacy',
     },
     {
       title: 'Stromfy',

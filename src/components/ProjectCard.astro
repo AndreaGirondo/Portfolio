@@ -1,0 +1,158 @@
+---
+/**
+ * Carte de projet.
+ *  - mode normal : grande carte (projet phare, avec schéma, badge CI, etc.)
+ *  - compact     : carte plus basse pour les projets empilés deux par deux dans le carrousel
+ */
+import TechTile from './TechTile.astro';
+import ProjectKindIcon from './ProjectKindIcon.astro';
+import PrivacyDiagram from './PrivacyDiagram.astro';
+import type { Project } from '@/data/cv';
+import { tech, techIcons } from '@/data/tech';
+import { useTranslations, type Lang } from '@/i18n/ui';
+
+interface Props {
+  project: Project;
+  /** Numéro affiché en grand dans le visuel (01, 02…) */
+  index: number;
+  lang: Lang;
+  compact?: boolean;
+}
+
+const { project: p, index, lang, compact = false } = Astro.props;
+const t = useTranslations(lang);
+
+// En mode compact : technos limitées pour garder des cartes de même hauteur (« +3 » pour le reste)
+const maxChips = compact ? 5 : p.stack.length;
+const chips = p.stack.slice(0, maxChips);
+const hiddenChips = p.stack.length - chips.length;
+const tileSizes = compact ? ['3.5rem', '2.75rem', '2.5rem'] : ['4.75rem', '3.75rem', '3.25rem'];
+---
+
+<article class:list={['card group flex h-full flex-col', p.featured && 'card-featured']} data-spotlight>
+  {/* Visuel du projet : numéro, type, logos de la stack (ou schéma explicatif si p.diagram) */}
+  <div
+    class:list={[
+      'project-cover relative shrink-0 border-b border-edge',
+      p.diagram ? 'px-5 pt-24 pb-5 sm:pt-20' : compact ? 'h-32' : 'h-48',
+    ]}
+  >
+    {
+      !p.diagram && (
+        <span
+          aria-hidden="true"
+          class:list={[
+            'section-ghost absolute left-5 select-none font-semibold leading-none tracking-[-0.06em]',
+            compact ? '-bottom-4 text-[5rem]' : '-bottom-6 text-[7rem]',
+          ]}
+        >
+          {String(index).padStart(2, '0')}
+        </span>
+      )
+    }
+    <div class="absolute top-5 left-5 flex flex-wrap items-center gap-2 pr-16">
+      {
+        p.kind && (
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-edge bg-bg/60 px-2.5 py-1 text-xs text-ink">
+            <span class="text-accent">
+              <ProjectKindIcon kind={p.kind} class="size-3.5" />
+            </span>
+            {t(`project.${p.kind}`)}
+          </span>
+        )
+      }
+      {
+        p.inProgress && (
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-edge bg-bg/60 px-2.5 py-1 text-xs text-ink">
+            <span class="relative flex size-1.5">
+              <span class="absolute inline-flex size-full animate-ping rounded-full bg-available opacity-60 motion-reduce:hidden" />
+              <span class="relative inline-flex size-1.5 rounded-full bg-available" />
+            </span>
+            {t('project.wip')}
+          </span>
+        )
+      }
+    </div>
+    {
+      p.github && (
+        <a
+          href={p.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`GitHub · ${p.title}`}
+          title="GitHub"
+          class="absolute top-4 right-4 z-10 grid size-10 place-items-center rounded-full border border-edge bg-bg/60 text-muted transition-colors hover:border-accent hover:text-accent"
+        >
+          <svg class="size-[1.125rem]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d={tech.github.path} />
+          </svg>
+        </a>
+      )
+    }
+    {
+      p.diagram === 'privacy' ? (
+        <PrivacyDiagram lang={lang} />
+      ) : (
+        <div aria-hidden="true" class:list={['absolute flex items-end gap-3', compact ? 'right-5 bottom-4' : 'right-6 bottom-5']}>
+          {techIcons(p.stack).map((icon, j) => (
+            <div class="cover-tile" style={`--i:${j}; width:${tileSizes[j]}`}>
+              <TechTile tech={icon} title={false} />
+            </div>
+          ))}
+        </div>
+      )
+    }
+  </div>
+
+  <div class:list={['flex flex-1 flex-col justify-between', compact ? 'p-6' : 'p-8']}>
+    <div>
+      <p class="text-sm text-muted">{p.period}</p>
+      <h3 class:list={['mt-2 font-semibold tracking-tight', compact ? 'text-2xl' : 'text-3xl']}>{p.title}</h3>
+      <p class:list={['text-muted', compact ? 'mt-3 line-clamp-3 text-sm leading-relaxed' : 'mt-4']}>{p.description}</p>
+      {/* Preuves de qualité : lien direct vers le code, badge CI en direct, nombre de tests */}
+      {
+        (p.ciWorkflow || p.tests) && (
+          <div class="mt-6 flex flex-wrap items-center gap-3">
+            {p.github && (
+              <a
+                href={p.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-sm text-bg transition-colors hover:bg-accent"
+              >
+                <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d={tech.github.path} />
+                </svg>
+                {t('project.code')} ↗
+              </a>
+            )}
+            {p.ciWorkflow && (
+              <a href={p.ciWorkflow} target="_blank" rel="noopener noreferrer" class="inline-flex transition-opacity hover:opacity-80">
+                <img src={`${p.ciWorkflow}/badge.svg`} alt={t('project.ci')} height="20" class="h-5 w-auto" loading="lazy" />
+              </a>
+            )}
+            {p.tests && (
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-edge bg-chip px-3 py-1 text-sm">
+                <svg class="size-3.5 text-available" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+                <span class="font-semibold">{p.tests}</span>
+                <span class="text-muted">{t('project.tests')}</span>
+              </span>
+            )}
+          </div>
+        )
+      }
+    </div>
+    <ul class:list={['flex flex-wrap gap-2', compact ? 'mt-5' : 'mt-8']}>
+      {chips.map((s) => <li class:list={['rounded-full border border-edge bg-chip px-3 py-1', compact ? 'text-xs' : 'text-sm']}>{s}</li>)}
+      {
+        hiddenChips > 0 && (
+          <li class="rounded-full px-2 py-1 text-xs text-muted" title={p.stack.slice(maxChips).join(', ')}>
+            +{hiddenChips}
+          </li>
+        )
+      }
+    </ul>
+  </div>
+</article>

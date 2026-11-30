@@ -23,6 +23,7 @@
   --color-line: #1b2527;
   --color-accent: #a8dc3c;
   --color-available: #3ddc84;
+  --color-ai: #7fbfff; /* bleu : ce que reçoit l'IA (schéma BlindSpend) */
 
   /* bordures et pastilles translucides */
   --color-edge: rgb(255 255 255 / 0.08);
@@ -60,6 +61,7 @@
   --color-line: #e6d8c5;
   --color-accent: #d4612a;
   --color-available: #1f9d55;
+  --color-ai: #2266b0;
   --color-edge: rgb(120 72 30 / 0.12);
   --color-edge-strong: rgb(120 72 30 / 0.22);
   --color-chip: rgb(255 255 255 / 0.5);
@@ -87,6 +89,7 @@
     --color-line: #e6d8c5;
     --color-accent: #d4612a;
     --color-available: #1f9d55;
+    --color-ai: #2266b0;
     --color-edge: rgb(120 72 30 / 0.12);
     --color-edge-strong: rgb(120 72 30 / 0.22);
     --color-chip: rgb(255 255 255 / 0.5);

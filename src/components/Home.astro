@@ -6,11 +6,11 @@ import Header from './Header.astro';
 import Background from './Background.astro';
 import TechTile from './TechTile.astro';
 import CookieBanner from './CookieBanner.astro';
-import ProjectKindIcon from './ProjectKindIcon.astro';
 import SectionHeader from './SectionHeader.astro';
 import SocialLinks from './SocialLinks.astro';
+import ProjectCard from './ProjectCard.astro';
 import { cv } from '@/data/cv';
-import { tech, allTech, techIcons } from '@/data/tech';
+import { tech, allTech } from '@/data/tech';
 import { useTranslations, type Lang } from '@/i18n/ui';
 
 interface Props {
@@ -34,6 +34,11 @@ const floating = [
 
 const half = Math.ceil(allTech.length / 2);
 const rows = [allTech.slice(0, half), allTech.slice(half)];
+
+/** Projet phare (featured) affiché seul en grand ; les autres vont par paires dans le carrousel */
+const featured = data.projects.find((p) => p.featured);
+const others = data.projects.filter((p) => p !== featured);
+const pairs = Array.from({ length: Math.ceil(others.length / 2) }, (_, i) => others.slice(i * 2, i * 2 + 2));
 
 const label = 'mb-10 text-sm font-medium uppercase tracking-widest text-accent';
 
@@ -183,11 +188,11 @@ const hasCv = Object.keys(import.meta.glob('/public/cv/*.pdf')).includes(`/publi
     </div>
   </section>
 
-  <!-- PROJETS (carrousel Splide) -->
+  <!-- PROJETS : projet phare en grand à gauche, les autres deux par deux dans un carrousel à droite -->
   <section id="projects" class="py-32">
     <SectionHeader index="04" label={t('section.projects')} title={t('section.projects.title')} intro={t('section.projects.intro')} />
     <div class="splide" data-carousel aria-label={t('section.projects')} data-reveal>
-      <!-- Barre au-dessus du carrousel : nombre de projets à gauche, flèches à droite -->
+      <!-- Barre au-dessus : nombre de projets à gauche, flèches du carrousel à droite -->
       <div class="mb-6 flex items-center justify-between gap-4">
         <p class="text-sm text-muted">
           <span class="text-2xl font-semibold tabular-nums text-ink">{String(data.projects.length).padStart(2, '0')}</span>
@@ -209,76 +214,33 @@ const hasCv = Object.keys(import.meta.glob('/public/cv/*.pdf')).includes(`/publi
           }
         </div>
       </div>
-      <div class="splide__track">
-        <ul class="splide__list">
-          {
-            data.projects.map((p, i) => (
-              <li class="splide__slide">
-                <article class:list={['card group flex h-full flex-col', p.featured && 'card-featured']} data-spotlight>
-                  {/* Visuel du projet : numéro, type, logos de la stack */}
-                  <div class="project-cover relative h-48 border-b border-edge">
-                    <span aria-hidden="true" class="section-ghost absolute -bottom-6 left-5 select-none text-[7rem] font-semibold leading-none tracking-[-0.06em]">
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                    <div class="absolute top-5 left-5 flex flex-wrap items-center gap-2 pr-16">
-                      {p.kind && (
-                        <span class="inline-flex items-center gap-1.5 rounded-full border border-edge bg-bg/60 px-2.5 py-1 text-xs text-ink">
-                          <span class="text-accent">
-                            <ProjectKindIcon kind={p.kind} class="size-3.5" />
-                          </span>
-                          {t(`project.${p.kind}`)}
-                        </span>
-                      )}
-                      {p.inProgress && (
-                        <span class="inline-flex items-center gap-1.5 rounded-full border border-edge bg-bg/60 px-2.5 py-1 text-xs text-ink">
-                          <span class="relative flex size-1.5">
-                            <span class="absolute inline-flex size-full animate-ping rounded-full bg-available opacity-60 motion-reduce:hidden" />
-                            <span class="relative inline-flex size-1.5 rounded-full bg-available" />
-                          </span>
-                          {t('project.wip')}
-                        </span>
-                      )}
-                    </div>
-                    {p.github && (
-                      <a
-                        href={p.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`GitHub · ${p.title}`}
-                        title="GitHub"
-                        class="absolute top-4 right-4 z-10 grid size-10 place-items-center rounded-full border border-edge bg-bg/60 text-muted transition-colors hover:border-accent hover:text-accent"
-                      >
-                        <svg class="size-[1.125rem]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                          <path d={tech.github.path} />
-                        </svg>
-                      </a>
-                    )}
-                    <div aria-hidden="true" class="absolute right-6 bottom-5 flex items-end gap-3">
-                      {techIcons(p.stack).map((icon, j) => (
-                        <div class="cover-tile" style={`--i:${j}; width:${['4.75rem', '3.75rem', '3.25rem'][j]}`}>
-                          <TechTile tech={icon} title={false} />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
 
-                  <div class="flex flex-1 flex-col justify-between p-8">
-                    <div>
-                      <p class="text-sm text-muted">{p.period}</p>
-                      <h3 class="mt-2 text-3xl font-semibold tracking-tight">{p.title}</h3>
-                      <p class="mt-4 text-muted">{p.description}</p>
-                    </div>
-                    <ul class="mt-8 flex flex-wrap gap-2">
-                      {p.stack.map((s) => (
-                        <li class="rounded-full border border-edge bg-chip px-3 py-1 text-sm">{s}</li>
-                      ))}
-                    </ul>
+      <div class="grid gap-6 lg:grid-cols-2">
+        <!-- Projet phare : seul et en grand, à gauche (en premier sur mobile) -->
+        {
+          featured && (
+            <div>
+              <ProjectCard project={featured} index={1} lang={lang} />
+            </div>
+          )
+        }
+
+        <!-- Autres projets : deux cartes compactes empilées par diapositive -->
+        <div class="splide__track">
+          <ul class="splide__list h-full">
+            {
+              pairs.map((pair, i) => (
+                <li class="splide__slide">
+                  <div class="grid h-full auto-rows-fr gap-6">
+                    {pair.map((p, j) => (
+                      <ProjectCard project={p} index={(featured ? 2 : 1) + i * 2 + j} lang={lang} compact />
+                    ))}
                   </div>
-                </article>
-              </li>
-            ))
-          }
-        </ul>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
       </div>
     </div>
   </section>
