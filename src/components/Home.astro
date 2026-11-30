@@ -40,11 +40,16 @@ const featured = data.projects.find((p) => p.featured);
 const others = data.projects.filter((p) => p !== featured);
 const pairs = Array.from({ length: Math.ceil(others.length / 2) }, (_, i) => others.slice(i * 2, i * 2 + 2));
 
-/** Monogramme d'un nom : initiales si plusieurs mots (MDS), sigle conservé (LDLC), sinon 2 lettres (EP) */
+/**
+ * Monogramme d'un nom : sigle conservé s'il ouvre le nom (LDLC, CFM Indosuez → CFM),
+ * sinon initiales si plusieurs mots (My Digital School → MDS), sinon 2 lettres (Epitech → EP)
+ */
 const monogram = (name: string) => {
   const words = name.split(/\s+/);
+  const first = words[0];
+  if (first.length >= 2 && first.length <= 4 && first === first.toUpperCase()) return first;
   if (words.length > 1) return words.map((w) => w[0]).join('').toUpperCase();
-  return name === name.toUpperCase() && name.length <= 4 ? name : name.slice(0, 2).toUpperCase();
+  return name.slice(0, 2).toUpperCase();
 };
 
 /**
@@ -159,6 +164,7 @@ const hasCv = Object.keys(import.meta.glob('/public/cv/*.pdf')).includes(`/publi
                     <span class="text-muted"> · {xp.role}</span>
                   </p>
                   <p class="text-sm tabular-nums text-muted">{xp.period}</p>
+                  <p class="w-full text-xs text-muted">{xp.context}</p>
                   <p class="w-full text-sm text-muted">{xp.points.join(' ')}</p>
                 </div>
               </li>

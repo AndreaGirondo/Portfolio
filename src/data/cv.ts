@@ -101,7 +101,7 @@ const fr: CV = {
       period: '2024 – 2026',
       role: 'Développeur Full Stack',
       company: 'Stromfy',
-      context: 'Alternance, 18 mois · Start-up de services IT · Nice',
+      context: 'Alternance, 1 an 5 mois · Start-up de services IT · Nice',
       points: [
         "Conception et développement d'API REST pour des projets clients et des outils internes.",
         'Refactoring de micro-services PHP pour faciliter leur maintenance et leur évolution.',
@@ -128,6 +128,14 @@ const fr: CV = {
       points: ['Projets web React / Laravel en méthode Agile, conception d’API REST.'],
     },
     {
+      period: '2022 – 2023',
+      role: 'Employé rayon fruit et légumes (job étudiant)',
+      company: 'Super U',
+      context: 'CDI week-end, 1 ans · Plascassier',
+      minor: true,
+      points: ['Job étudiant tenu chaque week-end en parallèle des études et du stage : autonomie, travail en équipe.'],
+    },
+    {
       period: '2022',
       role: 'Conseiller de vente & technicien',
       company: 'LDLC',
@@ -138,7 +146,7 @@ const fr: CV = {
   ],
   projects: [
     {
-      title: 'BrindSpend',
+      title: 'BlindSpend',
       period: '2026',
       kind: 'personal',
       inProgress: true,
@@ -242,9 +250,9 @@ const en: CV = {
   mobility: 'Open to relocation · Paris area',
   available: 'Available now',
   profile:
-    'Full stack software engineer: 5 years of development, including 3+ years in industry, building end-to-end web applications (React / TypeScript, .NET and PHP, REST APIs, microservices, real-time). Private banking and start-up experience, working closely with users: gathering requirements, Agile sprints, fast incident resolution.',
+    'Full stack software engineer: 6 years of development, including 3+ years in industry, building end-to-end web applications (React / TypeScript, .NET and PHP, REST APIs, microservices, real-time). Private banking and start-up experience, working closely with users: gathering requirements, Agile sprints, fast incident resolution.',
   highlights: [
-    { value: '5 years', label: 'of development' },
+    { value: '6 years', label: 'of development' },
     { value: '3+ years', label: 'in industry' },
     { value: 'MSc', label: 'Epitech, EQF 7' },
   ],
@@ -261,7 +269,7 @@ const en: CV = {
       period: '2024 – 2026',
       role: 'Full Stack Developer',
       company: 'Stromfy',
-      context: 'Work-study, 18 months · IT services start-up · Nice',
+      context: 'Work-study, 1 year 5 months · IT services start-up · Nice',
       points: [
         'Designed and built REST APIs for client projects and internal tools.',
         'Refactored PHP microservices to make them easier to maintain and evolve.',
@@ -286,6 +294,14 @@ const en: CV = {
       company: 'Shenron',
       context: 'Internship, 3 months · SME · Nice',
       points: ['React / Laravel web projects using Agile methods, REST API design.'],
+    },
+    {
+      period: '2022 – 2023',
+      role: 'Store Associate (student job)',
+      company: 'Super U',
+      context: 'Permanent weekend contract, 10 months · Plascassier',
+      minor: true,
+      points: ['Student job held every weekend alongside my studies and internship: autonomy, teamwork.'],
     },
     {
       period: '2022',
