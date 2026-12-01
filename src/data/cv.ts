@@ -82,9 +82,9 @@ const fr: CV = {
   mobility: 'Mobile · Paris / Île-de-France',
   available: 'Disponible immédiatement',
   profile:
-    "Ingénieur logiciel full stack : 6 ans de développement, dont plus de 3 ans en entreprise, sur des applications web de bout en bout (React / TypeScript, .NET et PHP, API REST, micro-services, temps réel). Banque privée et start-up, au plus près des utilisateurs : recueil des besoins, sprints Agile, résolution rapide des incidents.",
+    "Ingénieur logiciel full stack : 5 ans de développement, dont plus de 3 ans en entreprise, sur des applications web de bout en bout (React / TypeScript, .NET et PHP, API REST, micro-services, temps réel). Banque privée et start-up, au plus près des utilisateurs : recueil des besoins, sprints Agile, résolution rapide des incidents.",
   highlights: [
-    { value: '6 ans', label: 'de développement' },
+    { value: '5 ans', label: 'de développement' },
     { value: '3+ ans', label: 'en entreprise' },
     { value: 'Bac+5', label: 'MSc Epitech' },
   ],
